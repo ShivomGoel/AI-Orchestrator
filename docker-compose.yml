@@ -1,0 +1,80 @@
+# AI Agent Orchestrator - Docker Compose
+# Production-ready deployment configuration
+
+services:
+  orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-orchestrator
+    restart: unless-stopped
+    
+    # Environment variables (use .env file in production)
+    env_file:
+      - .env
+    
+    # Environment variable overrides for Docker
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DATABASE_URL=sqlite+aiosqlite:///./data/orchestrator.db
+    
+    # Volume for persistent data
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    
+    # Network configuration
+    ports:
+      - "8000:8000"
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Production deployment notes:
+    # 1. Use a reverse proxy (nginx, traefik) for SSL/TLS
+    # 2. Consider using PostgreSQL for high-traffic:
+    #    DATABASE_URL=postgresql+asyncpg://user:pass@db:5432/orchestrator
+    # 3. Use Docker secrets for sensitive environment variables
+
+  # Optional: Development service
+  orchestrator-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-orchestrator-dev
+    restart: unless-stopped
+    
+    env_file:
+      - .env
+    
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DEBUG=true
+      - DATABASE_URL=sqlite+aiosqlite:///./data/orchestrator.db
+    
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    
+    ports:
+      - "8000:8000"
+    
+    # Mount source for hot reload (when using uvicorn --reload)
+    command: ["python", "-m", "uvicorn", "shivomos.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    
+    profiles:
+      - dev

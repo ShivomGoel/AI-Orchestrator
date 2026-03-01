@@ -1,0 +1,30 @@
+# AI Agent Orchestrator - Requirements
+
+# FastAPI and server
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.6
+
+# Slack API
+slack-sdk>=3.27.1
+slackeventsapi>=2.2.1
+
+# Scheduler
+apscheduler>=3.10.4
+
+# Database
+aiosqlite>=0.19.0
+
+# HTTP client
+httpx>=0.26.0
+
+# Environment variables
+python-dotenv>=1.0.0
+pydantic-settings>=2.1.0
+
+# Type hints
+typing-extensions>=4.9.0
+
+# For testing (optional)
+pytest>=7.4.4
+pytest-asyncio>=0.23.3
